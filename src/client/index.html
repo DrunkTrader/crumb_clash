@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Crumb Clash</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d2226">
+    <link rel="icon" type="image/png" href="img/icon.png">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/menu.css">
+</head>
+<body>
+    <div id="devBanner" hidden><b>DEV MODE:</b> sign-in and payments are fake</div>
+
+    <div id="gameAreaWrapper" hidden>
+        <canvas tabindex="1" id="cvs"></canvas>
+        <canvas id="labels" aria-hidden="true"></canvas>
+        <div id="hud">
+            <div id="hudMe">
+                <span id="hudArena"></span>
+                <span class="massLine">Mass <b id="hudMass">0</b></span>
+                <button type="button" id="leaveButton"><span data-pixel="2">Menu</span></button>
+            </div>
+            <div id="status"></div>
+        </div>
+        <div id="mobile">
+            <button type="button" id="split"><span data-pixel="2" data-icon="split">Split</span></button>
+            <button type="button" id="feed"><span data-pixel="2" data-icon="eject">Eject</span></button>
+        </div>
+        <p id="keys"><kbd>Space</kbd> split <kbd>W</kbd> eject <kbd>Mouse</kbd> or arrows steer</p>
+    </div>
+
+    <main id="startMenuWrapper">
+        <header class="brand">
+            <span id="brandMark" aria-hidden="true"></span>
+            <div>
+                <h1 data-pixel="4">Crumb Clash</h1>
+                <p>Your community, one link, one arena.</p>
+            </div>
+        </header>
+
+        <div class="columns">
+            <div class="column">
+                <section class="card hero" id="play" aria-labelledby="arenaName">
+                    <div class="heading">
+                        <div class="crest-slot" id="arenaCrest"></div>
+                        <div class="heading-words">
+                            <p class="eyebrow" id="playEyebrow">You are joining</p>
+                            <h2 class="arena-title" id="arenaName">Loading...</h2>
+                            <p class="hint" id="arenaKind"></p>
+                        </div>
+                    </div>
+                    <div id="arenaLoading">
+                        <span class="spoken" role="status">Connecting to the arena</span>
+                        <a href="/" id="loadingBack" hidden>Go to the public arena instead</a>
+                    </div>
+                    <div id="arenaMissing" hidden>
+                        <p>This link does not lead to an arena. It may be mistyped or cut short. Check it with whoever sent it.</p>
+                        <button type="button" class="primary big" id="missingHome" data-pixel="2">Play public arena</button>
+                    </div>
+                    <div id="joinForm">
+                        <label for="playerNameInput" id="nameLabel">Your name</label>
+                        <input type="text" id="playerNameInput" maxlength="25" placeholder="Pick a name" autocomplete="off" autocapitalize="off" aria-describedby="nameError">
+                        <p class="input-error" id="nameError" role="alert" hidden>Use letters, numbers or underscores only.</p>
+                        <button type="button" id="startButton" class="primary big" data-pixel="3">Play</button>
+                        <div id="account">
+                            <button type="button" id="signInButton" data-pixel="2" hidden>Sign in with Pi</button>
+                            <button type="button" id="signOutButton" class="quiet" hidden>Sign out</button>
+                            <p id="accountStatus" class="hint" role="status">Checking sign-in...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="card" id="share" aria-labelledby="shareTitle" hidden>
+                    <h2 id="shareTitle" data-pixel="2">Invite your people</h2>
+                    <p class="hint">Anyone with this link can join this arena.</p>
+                    <div id="shareHere"></div>
+                </section>
+
+                <section class="card" id="weekly" aria-labelledby="weeklyTitle">
+                    <div class="board-head">
+                        <span id="weeklyCrest"></span>
+                        <div class="heading-words">
+                            <h2 id="weeklyTitle" data-pixel="2">Best this week</h2>
+                            <p class="hint" id="weeklyArena"></p>
+                        </div>
+                    </div>
+                    <ol id="weeklyList"></ol>
+                    <div class="state" id="weeklyEmpty" hidden>
+                        <span id="weeklyEmptyArt"></span>
+                        <p><b>No scores yet this week.</b> The top spot is open: play a round and put the first name up.</p>
+                        <button type="button" id="emptyPlay" class="accent" data-pixel="2">Take first place</button>
+                    </div>
+                    <p id="weeklyStatus" class="hint" role="status">Loading...</p>
+                    <button type="button" id="weeklyRetry" data-pixel="2" hidden>Retry</button>
+                </section>
+            </div>
+
+            <div class="column">
+                <section class="card" id="host" aria-labelledby="hostTitle">
+                    <h2 id="hostTitle" data-pixel="2">Create your arena</h2>
+                    <p class="hint">A private arena with its own link, crest and weekly board. One-time fee, paid in Pi.</p>
+                    <div class="callout" id="hostOff" hidden>
+                        <span id="hostOffArt"></span>
+                        <div>
+                            <p><b>Hosting is turned off on this server.</b> It has no Pi API key, so nobody can sign in or create arenas here.</p>
+                            <p>Playing as a guest works as usual.</p>
+                        </div>
+                        <button type="button" id="hostOffPlay" class="primary" data-pixel="2">Play as guest</button>
+                    </div>
+                    <div class="callout" id="hostGate" hidden>
+                        <span id="hostGateArt"></span>
+                        <div>
+                            <p><b>Sign-in needed to host.</b> The fee comes from your Pi wallet. Name your arena and press the button below: it signs you in first. Use Pi Browser.</p>
+                        </div>
+                    </div>
+                    <div id="hostForm">
+                        <label for="newArenaName">Arena name</label>
+                        <input type="text" id="newArenaName" maxlength="30" placeholder="Tuesday club" autocomplete="off" aria-describedby="hostStatus">
+                        <button type="button" id="createButton" class="accent big" data-pixel="2" disabled>Create your arena</button>
+                    </div>
+                    <p id="hostStatus" class="hint" role="status"></p>
+                    <button type="button" id="hostRetry" data-pixel="2" hidden>Try again</button>
+                    <div id="created" hidden>
+                        <h3 id="createdTitle" data-pixel="2" tabindex="-1">Arena ready!</h3>
+                        <div id="createdShare"></div>
+                        <a class="button primary big" id="createdOpen" href="/" data-pixel="2">Open your arena</a>
+                    </div>
+                    <div id="myArenas" hidden>
+                        <h3 data-pixel="2">Your arenas</h3>
+                        <ul id="myArenaList"></ul>
+                    </div>
+                </section>
+
+                <section class="card" id="howto" aria-labelledby="howTitle">
+                    <h2 id="howTitle" data-pixel="2">How to play</h2>
+                    <ul>
+                        <li><b>Touch:</b> put a finger on the field and drag. Your cell heads from the middle of the screen towards your finger.</li>
+                        <li><b>Touch buttons:</b> Split and Eject work with your other thumb while you keep steering.</li>
+                        <li><b>Mouse and keys:</b> point to steer (or use the arrows), Space splits, W ejects.</li>
+                        <li>Eat dots and smaller cells to grow. Bigger cells are slower, and can eat you. Spiky burrs break large cells apart.</li>
+                        <li>If you switch away or stop steering for a while, your place is freed. One tap brings you back.</li>
+                    </ul>
+                </section>
+
+                <details class="card" id="settings">
+                    <summary><h2 data-pixel="2">Options</h2></summary>
+                    <label><input id="visBord" type="checkbox"> <span>Show arena border</span></label>
+                    <label><input id="showMass" type="checkbox"> <span>Show mass on cells</span></label>
+                    <label><input id="continuity" type="checkbox"> <span>Keep moving when the mouse leaves the screen</span></label>
+                    <label><input id="darkMode" type="checkbox"> <span>Dark field</span></label>
+                </details>
+            </div>
+        </div>
+
+        <footer><a class="button" href="/privacy" data-pixel="2">Privacy and credits</a></footer>
+    </main>
+
+    <div id="netOverlay" role="alertdialog" aria-modal="true" aria-labelledby="netTitle" aria-describedby="netText" hidden>
+        <div class="card" id="netCard" tabindex="-1">
+            <p id="netTag" class="tag" hidden></p>
+            <div id="netArt"></div>
+            <h2 id="netTitle" data-pixel="3"></h2>
+            <p id="netText"></p>
+            <div id="netActions"></div>
+        </div>
+    </div>
+    <div id="notice" role="status" hidden></div>
+
+    <audio id="split_cell" src="audio/split.mp3"></audio>
+    <audio id="spawn_cell" src="audio/spawn.mp3"></audio>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+/* Crumb Clash: an original pixel sandbox. Cream block panels with notched
+   outlines and hard drops, over each arena's own ground. */
+:root {
+    --ink: #1d2226;
+    --drop: #46545a;
+    --panel: #fff7e3;
+    --panel-deep: #efe3c4;
+    --soft: #4a565c;
+    --bad: #9c2a0c;
+    --tomato: #b93a17;
+    --gold: #ffd266;
+    --accent: #93c267;
+    --body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+[data-biome="sand"] { --accent: #e9c46a; }
+[data-biome="snow"] { --accent: #a9d3e4; }
+[data-biome="night"] { --accent: #8fe0ab; }
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--panel-deep);
+    color: var(--ink);
+    font: 15px/1.45 var(--body);
+}
+
+h1, h2, h3 {
+    margin: 0;
+    line-height: 1.15;
+}
+
+p {
+    margin: 8px 0;
+}
+
+a {
+    color: #0d5557;
+    font-weight: 700;
+}
+
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 7px;
+}
+
+.pixels {
+    display: block;
+    max-width: 100%;
+    image-rendering: pixelated;
+}
+
+/* Block lettering, one drawing to a word. */
+.letters {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.letters .pixels {
+    height: auto;
+}
+
+.spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* A block with notched corners: offset shadows make the outline and the drop. */
+button, .button, .card, input[type="text"] {
+    --edge: 3px;
+    border: 0;
+    border-radius: 0;
+    box-shadow:
+        0 calc(-1 * var(--edge)) 0 var(--ink),
+        0 var(--edge) 0 var(--ink),
+        calc(-1 * var(--edge)) 0 0 var(--ink),
+        var(--edge) 0 0 var(--ink),
+        0 calc(var(--edge) + 4px) 0 var(--drop),
+        calc(-1 * var(--edge)) 4px 0 var(--drop),
+        var(--edge) 4px 0 var(--drop);
+}
+
+button, .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 3px 3px 7px;
+    padding: 9px 14px;
+    background: #fff;
+    color: var(--ink);
+    font: 800 15px var(--body);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button > .letters, .button > .letters {
+    justify-content: center;
+}
+
+/* Pressed: the block drops onto its shadow. */
+button:active:not(:disabled), .button:active {
+    transform: translateY(4px);
+    box-shadow:
+        0 calc(-1 * var(--edge)) 0 var(--ink),
+        0 var(--edge) 0 var(--ink),
+        calc(-1 * var(--edge)) 0 0 var(--ink),
+        var(--edge) 0 0 var(--ink);
+}
+
+@media (hover: hover) {
+    button:hover:not(:disabled), .button:hover {
+        filter: brightness(1.07);
+    }
+}
+
+/* Switched off: flat and grey, still readable. */
+button:disabled {
+    background: #d8d5ca;
+    color: var(--soft);
+    cursor: default;
+    box-shadow:
+        0 -3px 0 var(--drop),
+        0 3px 0 var(--drop),
+        -3px 0 0 var(--drop),
+        3px 0 0 var(--drop);
+}
+
+button.primary, .button.primary {
+    background: var(--tomato);
+    color: #fff;
+}
+
+button.accent {
+    background: var(--gold);
+}
+
+button.primary:disabled, button.accent:disabled {
+    background: #d8d5ca;
+    color: var(--soft);
+}
+
+button.quiet {
+    background: none;
+    box-shadow: none;
+    text-decoration: underline;
+}
+
+.card {
+    position: relative;
+    min-width: 0;
+    margin: 3px;
+    padding: 14px;
+    background: var(--panel);
+}
+
+#netOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    padding: 20px;
+    background: rgba(18, 24, 27, .74);
+    text-align: center;
+    overflow-y: auto;
+}
+
+#netCard {
+    width: 100%;
+    max-width: 340px;
+    margin: auto;
+    border-top: 8px solid var(--gold);
+}
+
+#netCard:focus {
+    outline: none;
+}
+
+#netArt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 0 14px;
+}
+
+#netArt:empty {
+    display: none;
+}
+
+#netTitle .letters {
+    justify-content: center;
+}
+
+#netText {
+    overflow-wrap: anywhere;
+}
+
+#netActions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.tag {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 2px 10px;
+    background: var(--ink);
+    color: var(--gold);
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: .08em;
+}
+
+/* Blocks that march while something is under way. */
+.progress {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
+
+.progress i {
+    width: 12px;
+    height: 12px;
+    background: #cfc5a8;
+    box-shadow: 0 0 0 2px var(--ink);
+}
+
+.progress i.done {
+    background: var(--tomato);
+}
+
+.progress.marching i {
+    animation: march 1s steps(1) infinite;
+}
+
+.progress.marching i:nth-child(2) { animation-delay: .2s; }
+.progress.marching i:nth-child(3) { animation-delay: .4s; }
+.progress.marching i:nth-child(4) { animation-delay: .6s; }
+.progress.marching i:nth-child(5) { animation-delay: .8s; }
+
+@keyframes march {
+    0% { background: var(--tomato); transform: translateY(-4px); }
+    20% { background: #cfc5a8; transform: none; }
+}
+
+#devBanner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    padding: 3px 6px 3px;
+    border-bottom: 4px solid;
+    border-image: repeating-linear-gradient(90deg, var(--gold) 0 8px, var(--ink) 8px 16px) 0 0 4;
+    background: var(--ink);
+    color: var(--gold);
+    font: 700 12px var(--body);
+    text-align: center;
+    pointer-events: none;
+}
+
+/* The game: block panels over a pixel world. */
+#gameAreaWrapper, #cvs, #labels {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+/* No pinch zoom during play; the menu can be zoomed. */
+#gameAreaWrapper {
+    --g-ink: #1d2226;
+    --g-drop: #46545a;
+    --g-panel: #fff7e3;
+    --g-accent: #93c267;
+    overflow: hidden;
+    touch-action: none;
+    color: var(--g-ink);
+    background: #93c267;
+}
+
+#gameAreaWrapper[data-biome="sand"] { --g-accent: #e9c46a; background: #e9d39b; }
+#gameAreaWrapper[data-biome="snow"] { --g-accent: #a9d3e4; background: #e8f0f2; }
+#gameAreaWrapper[data-biome="night"] { --g-accent: #8fe0ab; background: #1e333a; }
+
+#cvs, #mobile button {
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* The world is scaled up from a small buffer; keep its pixels square. */
+#cvs {
+    image-rendering: pixelated;
+}
+
+#cvs:focus-visible {
+    outline: none;
+}
+
+#labels {
+    pointer-events: none;
+}
+
+/* A block with notched corners: four offset shadows make the outline. */
+#hudMe, #status, #leaveButton, #mobile button, #keys {
+    --edge: 3px;
+    border: 0;
+    border-radius: 0;
+    box-shadow:
+        0 calc(-1 * var(--edge)) 0 var(--g-ink),
+        0 var(--edge) 0 var(--g-ink),
+        calc(-1 * var(--edge)) 0 0 var(--g-ink),
+        var(--edge) 0 0 var(--g-ink),
+        0 calc(var(--edge) + 4px) 0 var(--g-drop),
+        calc(-1 * var(--edge)) 4px 0 var(--g-drop),
+        var(--edge) 4px 0 var(--g-drop);
+}
+
+#hud {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    right: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    pointer-events: none;
+}
+
+body.dev #hud {
+    top: 34px;
+}
+
+#hudMe, #status {
+    background: var(--g-panel);
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+#hudMe {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 108px;
+    max-width: min(46%, 200px);
+    padding: 6px 10px 10px;
+    border-top: 6px solid var(--g-accent);
+}
+
+#hudArena {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+}
+
+.massLine {
+    font-weight: 600;
+}
+
+#hudMass {
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+#mobile button {
+    min-width: 0;
+    margin: 0;
+}
+
+#leaveButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 72px;
+    min-height: 44px;
+    margin: 3px 3px 0;
+    padding: 4px 12px;
+    background: #ffd266;
+    color: var(--g-ink);
+    pointer-events: auto;
+}
+
+#status {
+    width: 170px;
+    max-width: 50%;
+    padding-bottom: 4px;
+}
+
+#status:empty {
+    display: none;
+}
+
+#status .title {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 3px;
+    padding: 7px 4px;
+    background: var(--g-accent);
+}
+
+#status .row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 8px;
+}
+
+#status .rank {
+    flex: none;
+    min-width: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+#status .who {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#status .me {
+    background: var(--g-ink);
+    color: #fff;
+    font-weight: 700;
+}
+
+/* Signed in: a small tile with a tick. */
+.badge {
+    position: relative;
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: #fff;
+    border: 1px solid var(--ink);
+}
+
+.badge::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    width: 6px;
+    height: 3px;
+    border: solid var(--ink);
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg);
+}
+
+#mobile button {
+    --edge: 4px;
+    position: absolute;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 84px;
+    height: 80px;
+    padding: 0;
+    color: var(--g-ink);
+}
+
+#mobile button > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+#split { left: 18px; background: linear-gradient(#ffd266 0 82%, #d99a14 82%); }
+#feed { right: 18px; background: linear-gradient(#fff7e3 0 82%, #cdbf98 82%); }
+
+/* Pressed: the block drops onto its shadow. */
+#mobile button:active:not(:disabled), #leaveButton:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+        0 calc(-1 * var(--edge)) 0 var(--g-ink),
+        0 var(--edge) 0 var(--g-ink),
+        calc(-1 * var(--edge)) 0 0 var(--g-ink),
+        var(--edge) 0 0 var(--g-ink);
+}
+
+#gameAreaWrapper button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 7px;
+}
+
+/* Menu sits on a cream panel, where a white ring would not show. */
+#gameAreaWrapper #leaveButton:focus-visible {
+    outline-color: var(--g-ink);
+    outline-offset: 5px;
+}
+
+#keys {
+    display: none;
+    position: absolute;
+    left: 14px;
+    bottom: 18px;
+    margin: 0;
+    padding: 7px 10px;
+    background: var(--g-panel);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+#keys kbd {
+    display: inline-block;
+    margin: 0 2px 0 8px;
+    padding: 0 6px;
+    border: 2px solid var(--g-ink);
+    border-bottom-width: 4px;
+    background: #fff;
+    font: 700 12px var(--body);
+}
+
+#keys kbd:first-child {
+    margin-left: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #mobile {
+        display: none;
+    }
+
+    #keys {
+        display: block;
+    }
+}
+
+#notice {
+    position: fixed;
+    left: 50%;
+    bottom: 134px;
+    z-index: 4;
+    width: 280px;
+    margin-left: -140px;
+    padding: 10px 12px;
+    background: #1d2226;
+    border: 3px solid #fff7e3;
+    box-shadow: 0 0 0 3px #1d2226;
+    color: #fff;
+    font-weight: 600;
+    text-align: center;
+    pointer-events: none;
+}
+
+/* Landscape phones: the notice fits between the two buttons. */
+@media (min-width: 560px) and (max-height: 500px) {
+    #notice {
+        bottom: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+

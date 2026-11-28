@@ -1,0 +1,10 @@
+{
+  "name": "crumb-clash",
+  "description": "Private community arenas joined by link",
+  "scripts": {
+    "build": "gulp build",
+    "start": "gulp run",
+    "watch": "gulp watch",
+    "test": "gulp test"
+  }
+}

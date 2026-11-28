@@ -1,0 +1,15 @@
+version: "2"
+services:
+    crumb-clash:
+        build: .
+        ports:
+            - 3000:3000
+        environment:
+            # Required: true behind one reverse proxy, false if players connect directly.
+            - TRUST_PROXY=${TRUST_PROXY:?set TRUST_PROXY to true behind a reverse proxy, otherwise false}
+            - PI_API_KEY=${PI_API_KEY:-}
+            - PI_SANDBOX=${PI_SANDBOX:-true}
+        volumes:
+            - crumb-data:/usr/src/app/data
+volumes:
+    crumb-data:

@@ -1,0 +1,11 @@
+---
+applications:
+- name: crumb-clash
+  memory: 512M
+  disk_quota: 1G
+  buildpack: nodejs_buildpack
+  host: crumb-clash
+  domain: mybluemix.net
+  timeout: 180
+  env:
+    NPM_CONFIG_PRODUCTION: false

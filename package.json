@@ -1,0 +1,63 @@
+{
+  "name": "crumb-clash",
+  "version": "1.0.0",
+  "description": "Private community arenas joined by link, with bots, a weekly board and a Pi host fee",
+  "main": "server/server.js",
+  "scripts": {
+    "build": "gulp build",
+    "start": "gulp run",
+    "watch": "gulp watch",
+    "test": "gulp test",
+    "test:hostile": "node scripts/hostile-input.js",
+    "test:arenas": "node scripts/arenas-check.js",
+    "test:pi": "node scripts/pi-check.js"
+  },
+  "private": true,
+  "author": "Huy Tran",
+  "maintainers": [
+    {
+      "name": "Owen Ashurst"
+    }
+  ],
+  "license": "MIT",
+  "contributors": [
+    "abalabahaha <hi@abal.moe> (https://github.com/abalabahaha)",
+    "Ariamiro <dossantosgusmaosavio@gmail.com> (https://github.com/Ariamiro)",
+    "Bjarne Oeverli <bjarne.oeverli@gmail.com> (https://github.com/bjarneo)",
+    "Chris Morgan <chris.j.r.morgan@gmail.com> (https://github.com/drpotato)",
+    "Damian Dlugosz <bigfootdd@gmail.com> (https://github.com/bigfoot90)",
+    "Dan Prince <dan@astrealdynamics.co.uk> (https://github.com/danprince)",
+    "Igor Antun <igorantunc@hotmail.com> (https://github.com/IgorAntun)",
+    "Juha Tauriainen <juha@bin.fi> (https://github.com/JuhQ)",
+    "Keith Groves <Keithalgroves@gmail.com> (https://github.com/buskcoin)",
+    "Kostas Bariotis <konmpar@gmail.com> (https://github.com/kbariotis)",
+    "Madara Uchiha <me@madara.ninja> (https://github.com/MadaraUchiha)",
+    "Nguyen Huu Thanh <giongto35@yahoo.com> (https://github.com/giongto35)",
+    "PET Computação UFPR <pet@inf.ufpr.br> (http://pet.inf.ufpr.br)",
+    "Saren Currie <saren@sarencurrie.com> (https://github.com/SarenCurrie)",
+    "VILLERS Mickaël <mickael.villers@epitech.eu> (https://github.com/villers)",
+    "wb9688 <wbertrums@gmail.com> (https://github.com/wb9688)"
+  ],
+  "dependencies": {
+    "express": "^4.22.3",
+    "sat": "^0.9.0",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.21.8",
+    "@babel/eslint-parser": "^7.21.8",
+    "@babel/preset-env": "^7.21.5",
+    "babel-loader": "^9.1.2",
+    "chai": "^4.3.7",
+    "eslint": "^8.40.0",
+    "gulp": "^4.0.2",
+    "gulp-babel": "^8.0.0",
+    "gulp-eslint": "^6.0.0",
+    "gulp-nodemon": "^2.5.0",
+    "mocha": "^10.2.0",
+    "plugin-error": "^2.0.1",
+    "socket.io-client": "^4.8.4",
+    "webpack": "^5.82.1",
+    "webpack-stream": "^7.0.0"
+  }
+}
